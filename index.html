@@ -1,202 +1,335 @@
-
 <!DOCTYPE html>
 <html lang="ar">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Voxel World</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;color:white}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
 canvas{display:block}
-#ui{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
-.panel{background:#101820bb;padding:12px 16px;border-radius:12px;border:1px solid #ffffff44}
-#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:25px;text-shadow:0 1px 4px black;pointer-events:none}
-#bar{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
-.slot{width:43px;height:43px;background:#17202dcc;border:2px solid #aaa;border-radius:8px;display:grid;place-items:center;font-size:23px}
-.active{border-color:#ffdb70}
-#start{position:fixed;inset:0;background:#07111acc;display:grid;place-items:center;z-index:5}
-.card{background:#142231;padding:28px;border-radius:20px;text-align:center;width:90%;max-width:380px}
-button{border:0;border-radius:10px;padding:13px 22px;background:#e6bb63;font-weight:bold;font-size:16px}
-#hint{position:fixed;bottom:75px;left:10px;font-size:11px;background:#101820aa;padding:8px;border-radius:8px}
+#hud{position:fixed;inset:0;pointer-events:none;color:white}
+#top{
+ position:absolute;top:12px;left:50%;transform:translateX(-50%);
+ background:#0008;padding:9px 18px;border-radius:15px;
+ font-weight:bold;text-shadow:1px 2px 3px #000
+}
+#joystick{
+ position:absolute;bottom:35px;left:25px;width:125px;height:125px;
+ border-radius:50%;background:#ffffff35;border:3px solid #ffffff80;
+ pointer-events:auto;touch-action:none
+}
+#stick{
+ position:absolute;width:53px;height:53px;left:33px;top:33px;
+ border-radius:50%;background:#ffffffb0;border:2px solid white
+}
+.btn{
+ position:absolute;pointer-events:auto;touch-action:none;
+ border:2px solid #ffffffaa;border-radius:50%;
+ background:#172b3dbb;color:white;font-size:14px;font-weight:bold;
+ width:62px;height:62px;display:flex;align-items:center;
+ justify-content:center;user-select:none
+}
+#jump{bottom:42px;right:25px}
+#break{bottom:115px;right:100px}
+#place{bottom:42px;right:100px}
+#save{top:12px;right:12px;width:auto;height:auto;padding:10px 13px;border-radius:12px}
+#inventory{
+ position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+ display:flex;gap:5px;pointer-events:auto
+}
+.slot{
+ width:45px;height:45px;border:2px solid #ffffff99;
+ background:#172b3dbb;border-radius:8px;color:white;
+ display:flex;align-items:center;justify-content:center;font-size:23px
+}
+.slot.active{border:3px solid #ffe45c;background:#42536c}
+#hint{
+ position:absolute;top:58px;left:50%;transform:translateX(-50%);
+ background:#0007;padding:7px 12px;border-radius:10px;
+ font-size:12px;white-space:nowrap
+}
+@media(min-width:800px){
+ #hint{top:auto;bottom:75px}
+}
 </style>
 </head>
 <body>
-<div id="ui">
-<div class="panel"><b>⛏ VOXEL WORLD</b><br><small>عالمك الخاص</small></div>
-<div class="panel">المكعبات: <span id="count">0</span></div>
+<div id="hud">
+ <div id="top">🌍 VOXEL WORLD</div>
+ <button id="save" class="btn">💾 حفظ</button>
+ <div id="hint">اسحب العصا للمشي واسحب يمين الشاشة لتحريك النظر</div>
+ <div id="joystick"><div id="stick"></div></div>
+ <div id="jump" class="btn">⬆️ قفز</div>
+ <div id="break" class="btn">⛏️ تكسير</div>
+ <div id="place" class="btn">🧱 بناء</div>
+ <div id="inventory">
+  <div class="slot active" data-type="grass">🌿</div>
+  <div class="slot" data-type="dirt">🟫</div>
+  <div class="slot" data-type="stone">🪨</div>
+  <div class="slot" data-type="wood">🪵</div>
+ </div>
 </div>
-<div id="cross">+</div>
-<div id="hint">WASD للحركة | Space للقفز<br>انقر للتكسير | انقر يميناً للبناء</div>
-<div id="bar">
-<div class="slot active">🟩</div>
-<div class="slot">🟫</div>
-<div class="slot">🪨</div>
-<div class="slot">🟨</div>
-</div>
-<div id="start">
-<div class="card">
-<h1>🌍 VOXEL WORLD</h1>
-<p>مرحباً بك في عالمك المفتوح!</p>
-<p>استكشف العالم وابنِ منزلك واصنع مغامرتك.</p>
-<button id="play">ابدأ اللعب 🚀</button>
-</div>
-</div>
+
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x8bc8ed);
-scene.fog=new THREE.Fog(0x8bc8ed,25,75);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb,25,75);
 
-const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const camera = new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,150);
+camera.rotation.order='YXZ';
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xd9edff,0x596044,1.5));
-const sun=new THREE.DirectionalLight(0xffe2b5,2.3);
-sun.position.set(-15,25,10);
+scene.add(new THREE.HemisphereLight(0xc9eaff,0x52613b,1.5));
+const sun=new THREE.DirectionalLight(0xffedc5,2);
+sun.position.set(20,35,15);
 sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-const colors=[0x65a94e,0x79513a,0x858b91,0xd6b967];
-const materials=colors.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9}));
-const geometry=new THREE.BoxGeometry(1,1,1);
-const blocks=new Map();
-const meshes=[];
-const key=(x,y,z)=>`${x},${y},${z}`;
-let count=0,selected=0;
+const materials={
+ grass:new THREE.MeshStandardMaterial({color:0x58a83e}),
+ dirt:new THREE.MeshStandardMaterial({color:0x87532e}),
+ stone:new THREE.MeshStandardMaterial({color:0x858b91}),
+ wood:new THREE.MeshStandardMaterial({color:0x79502e}),
+ leaves:new THREE.MeshStandardMaterial({color:0x287b35}),
+ sand:new THREE.MeshStandardMaterial({color:0xd8c17c}),
+ water:new THREE.MeshStandardMaterial({color:0x278dcc,transparent:true,opacity:.72})
+};
 
-function addBlock(x,y,z,type=0){
+const geo=new THREE.BoxGeometry(1,1,1);
+const blocks=new Map();
+const key=(x,y,z)=>`${x},${y},${z}`;
+
+function addBlock(x,y,z,type){
  const k=key(x,y,z);
  if(blocks.has(k))return;
- const m=new THREE.Mesh(geometry,materials[type]);
- m.position.set(x,y,z);
- m.castShadow=true;m.receiveShadow=true;
- m.userData={x,y,z,type};
- scene.add(m);blocks.set(k,m);meshes.push(m);
- count++;
- document.getElementById('count').textContent=count;
+ const mesh=new THREE.Mesh(geo,materials[type]||materials.grass);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ mesh.userData={x,y,z,type};
+ scene.add(mesh);
+ blocks.set(k,mesh);
 }
-function removeBlock(m){
- const d=m.userData;
- scene.remove(m);blocks.delete(key(d.x,d.y,d.z));
- meshes.splice(meshes.indexOf(m),1);
- count--;
- document.getElementById('count').textContent=count;
+function removeBlock(mesh){
+ const b=mesh.userData;
+ blocks.delete(key(b.x,b.y,b.z));
+ scene.remove(mesh);
 }
-function height(x,z){
- return Math.floor(1.4*Math.sin(x*.2)*Math.cos(z*.2)+Math.sin((x+z)*.13));
-}
-for(let x=-22;x<=22;x++){
- for(let z=-22;z<=22;z++){
-  let h=height(x,z);
-  for(let y=-2;y<=h;y++)addBlock(x,y,z,y===h?0:y>-2?1:2);
+
+const heightAt=(x,z)=>{
+ return Math.floor(1.5+Math.sin(x*.22)*1.1+Math.cos(z*.19)*1.2+
+ Math.sin((x+z)*.12)*1.1);
+};
+
+for(let x=-24;x<=24;x++){
+ for(let z=-24;z<=24;z++){
+  const h=heightAt(x,z);
+  for(let y=-2;y<=h;y++){
+   let type=y===h?'grass':y>=h-2?'dirt':'stone';
+   if(h<=0&&y===h)type='sand';
+   addBlock(x,y,z,type);
+  }
  }
 }
+
 function tree(x,z){
- let h=height(x,z)+1;
- for(let y=0;y<4;y++)addBlock(x,h+y,z,1);
- for(let dx=-2;dx<=2;dx++)
- for(let dz=-2;dz<=2;dz++)
- for(let dy=2;dy<=4;dy++)
- if(Math.abs(dx)+Math.abs(dz)+(dy===4?1:0)<5)
- addBlock(x+dx,h+dy,z+dz,0);
+ const h=heightAt(x,z);
+ for(let y=1;y<=4;y++)addBlock(x,h+y,z,'wood');
+ for(let dx=-2;dx<=2;dx++){
+  for(let dz=-2;dz<=2;dz++){
+   for(let dy=2;dy<=5;dy++){
+    if(Math.abs(dx)+Math.abs(dz)+(dy===5?1:0)<5)
+     addBlock(x+dx,h+dy,z+dz,'leaves');
+   }
+  }
+ }
 }
-[[-8,-5],[7,4],[13,-9],[-15,12],[2,15]].forEach(p=>tree(...p));
+for(let i=0;i<45;i++){
+ const x=Math.floor(Math.random()*43)-21;
+ const z=Math.floor(Math.random()*43)-21;
+ if(Math.abs(x)>4||Math.abs(z)>4)tree(x,z);
+}
 
 const water=new THREE.Mesh(
- new THREE.PlaneGeometry(24,18),
- new THREE.MeshStandardMaterial({color:0x319bc4,transparent:true,opacity:.8,roughness:.25})
+ new THREE.PlaneGeometry(18,18),
+ materials.water
 );
 water.rotation.x=-Math.PI/2;
-water.position.set(10,-.2,9);
+water.position.set(10,.15,-9);
 scene.add(water);
 
-let yaw=0,pitch=0,locked=false;
-const player={x:0,y:height(0,5)+3,z:5};
+let player={x:0,y:5,z:0,vy:0};
+let yaw=0,pitch=0;
 const keys={};
-let vy=0,grounded=false;
-const ray=new THREE.Raycaster();
+let joyX=0,joyY=0;
+let grounded=false;
+let selected='grass';
 
 function updateCamera(){
- camera.position.set(player.x,player.y,player.z);
- camera.rotation.order='YXZ';
- camera.rotation.y=yaw;
- camera.rotation.x=pitch;
+ camera.position.set(player.x,player.y+0.35,player.z);
+ camera.rotation.set(pitch,yaw,0);
 }
-function target(){
- ray.setFromCamera(new THREE.Vector2(0,0),camera);
- const hits=ray.intersectObjects(meshes);
- return hits.length&&hits[0].distance<6?hits[0]:null;
+updateCamera();
+
+const raycaster=new THREE.Raycaster();
+function targetBlock(){
+ raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+ const hits=raycaster.intersectObjects([...blocks.values()],false);
+ return hits.find(h=>h.distance<6);
 }
 function breakBlock(){
- const h=target();
- if(h)removeBlock(h.object);
+ const hit=targetBlock();
+ if(hit)removeBlock(hit.object);
 }
 function placeBlock(){
- const h=target();if(!h)return;
- const p=h.object.position.clone().add(h.face.normal);
+ const hit=targetBlock();
+ if(!hit)return;
+ const p=hit.object.position.clone().add(hit.face.normal);
  const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);
- if(Math.abs(x-player.x)<1&&Math.abs(z-player.z)<1)return;
+ if(Math.abs(x-player.x)<1&&Math.abs(z-player.z)<1&&Math.abs(y-player.y)<2)return;
  addBlock(x,y,z,selected);
 }
 
-document.getElementById('play').onclick=()=>{
- document.getElementById('start').style.display='none';
- renderer.domElement.requestPointerLock?.();
-};
-document.addEventListener('pointerlockchange',()=>{
- locked=document.pointerLockElement===renderer.domElement;
-});
-document.addEventListener('mousemove',e=>{
- if(!locked)return;
- yaw-=e.movementX*.002;
- pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.002));
-});
-document.addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
- if(e.code==='Space'&&grounded){vy=7;grounded=false;}
- if('1234'.includes(e.key)){
- selected=Number(e.key)-1;
- document.querySelectorAll('.slot').forEach((s,i)=>s.classList.toggle('active',i===selected));
- }
-});
-document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
-renderer.domElement.addEventListener('mousedown',e=>{
- if(!locked)return;
- if(e.button===0)breakBlock();
- if(e.button===2)placeBlock();
-});
-
-const clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.05);
+function move(){
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
- const move=new THREE.Vector3();
- if(keys.w)move.add(forward);
- if(keys.s)move.sub(forward);
- if(keys.a)move.sub(right);
- if(keys.d)move.add(right);
- if(move.lengthSq())move.normalize().multiplyScalar(6*dt);
- player.x+=move.x;player.z+=move.z;
- vy-=18*dt;player.y+=vy*dt;
- const floor=height(Math.round(player.x),Math.round(player.z))+1.85;
- if(player.y<floor){player.y=floor;vy=0;grounded=true;}
+ let mx=0,mz=0;
+ if(keys.KeyW) {mx+=forward.x;mz+=forward.z}
+ if(keys.KeyS) {mx-=forward.x;mz-=forward.z}
+ if(keys.KeyA) {mx-=right.x;mz-=right.z}
+ if(keys.KeyD) {mx+=right.x;mz+=right.z}
+ mx+=right.x*joyX+forward.x*(-joyY);
+ mz+=right.z*joyX+forward.z*(-joyY);
+ const len=Math.hypot(mx,mz);
+ if(len>0){player.x+=mx/len*.11;player.z+=mz/len*.11}
+ player.vy-=.012;
+ player.y+=player.vy;
+ const ground=heightAt(Math.round(player.x),Math.round(player.z))+1.55;
+ if(player.y<=ground){player.y=ground;player.vy=0;grounded=true}
+ else grounded=false;
  updateCamera();
+}
+
+function jump(){
+ if(grounded)player.vy=.22;
+}
+
+window.addEventListener('keydown',e=>{
+ keys[e.code]=true;
+ if(e.code==='Space')jump();
+});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+
+let lookTouch=null;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'){
+  if(e.button===0)breakBlock();
+  if(e.button===2)placeBlock();
+ }
+});
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+
+renderer.domElement.addEventListener('touchstart',e=>{
+ for(const t of e.changedTouches){
+  if(t.clientX>innerWidth*.35){
+   lookTouch={id:t.identifier,x:t.clientX,y:t.clientY};
+  }
+ }
+},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{
+ for(const t of e.changedTouches){
+  if(lookTouch&&t.identifier===lookTouch.id){
+   const dx=t.clientX-lookTouch.x;
+   const dy=t.clientY-lookTouch.y;
+   yaw-=dx*.006;
+   pitch-=dy*.006;
+   pitch=Math.max(-1.35,Math.min(1.35,pitch));
+   lookTouch.x=t.clientX;lookTouch.y=t.clientY;
+  }
+ }
+},{passive:true});
+renderer.domElement.addEventListener('touchend',e=>{
+ for(const t of e.changedTouches){
+  if(lookTouch&&t.identifier===lookTouch.id)lookTouch=null;
+ }
+});
+
+const joystick=document.getElementById('joystick');
+const stick=document.getElementById('stick');
+let joyTouch=null;
+joystick.addEventListener('pointerdown',e=>{
+ joyTouch=e.pointerId;
+ joystick.setPointerCapture(e.pointerId);
+ updateJoy(e);
+});
+joystick.addEventListener('pointermove',e=>{
+ if(e.pointerId===joyTouch)updateJoy(e);
+});
+function updateJoy(e){
+ const r=joystick.getBoundingClientRect();
+ let dx=e.clientX-(r.left+r.width/2);
+ let dy=e.clientY-(r.top+r.height/2);
+ const max=42,len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ stick.style.transform=`translate(${dx}px,${dy}px)`;
+ joyX=dx/max;joyY=dy/max;
+}
+function resetJoy(){
+ joyTouch=null;joyX=0;joyY=0;stick.style.transform='translate(0,0)';
+}
+joystick.addEventListener('pointerup',resetJoy);
+joystick.addEventListener('pointercancel',resetJoy);
+
+document.getElementById('jump').addEventListener('pointerdown',jump);
+document.getElementById('break').addEventListener('pointerdown',breakBlock);
+document.getElementById('place').addEventListener('pointerdown',placeBlock);
+
+document.querySelectorAll('.slot').forEach(slot=>{
+ slot.addEventListener('click',()=>{
+  document.querySelectorAll('.slot').forEach(s=>s.classList.remove('active'));
+  slot.classList.add('active');
+  selected=slot.dataset.type;
+ });
+});
+
+document.getElementById('save').addEventListener('click',()=>{
+ const data=[...blocks.values()].map(m=>m.userData);
+ localStorage.setItem('voxelWorldSave',JSON.stringify({
+  blocks:data,player,yaw,pitch
+ }));
+ alert('تم حفظ عالمك بنجاح! ❤️');
+});
+
+function loadSave(){
+ try{
+  const save=JSON.parse(localStorage.getItem('voxelWorldSave'));
+  if(!save)return;
+  for(const m of [...blocks.values()])scene.remove(m);
+  blocks.clear();
+  save.blocks.forEach(b=>addBlock(b.x,b.y,b.z,b.type));
+  player=save.player;yaw=save.yaw;pitch=save.pitch;
+ }catch(e){console.log('Save unavailable',e)}
+}
+loadSave();
+
+function animate(){
+ requestAnimationFrame(animate);
+ move();
  renderer.render(scene,camera);
 }
 animate();
 
-addEventListener('resize',()=>{
+window.addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
