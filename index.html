@@ -2,300 +2,294 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#030812">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ليالي صنعاء | LAYALI SANA'A</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030812;color:white;font-family:Cairo,Arial;touch-action:none;user-select:none}
-canvas{position:fixed;inset:0;display:block}
-:root{--blue:#00d9ff;--panel:#030812}
-#ui{position:fixed;inset:0;pointer-events:none}
-.panel{background:#030812;border:1px solid #08799b;box-shadow:0 0 14px #00d9ff22;border-radius:12px}
-#brand{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:5px 20px;text-align:center;white-space:nowrap}
-#brand strong{font-size:17px;color:var(--blue);letter-spacing:1px}
-#brand small{display:block;font-size:9px;color:#b5eaff}
-#city{position:absolute;top:9px;right:9px;padding:7px 11px;font-size:11px}
-#speed{position:absolute;top:9px;left:9px;padding:6px 12px;text-align:center}
-#speed strong{font-size:22px;color:var(--blue)}
-#speed small{display:block;font-size:9px}
-#menu{position:absolute;top:57px;left:9px;display:flex;gap:5px;pointer-events:auto}
-.uiBtn{background:#030812;color:#e9faff;border:1px solid #08799b;border-radius:9px;padding:7px 10px;font-family:inherit;font-size:10px;font-weight:800}
-#controls{position:absolute;inset:0}
-#steer{position:absolute;bottom:16px;left:17px;display:flex;gap:10px;pointer-events:auto}
-#pedals{position:absolute;bottom:16px;right:17px;display:flex;gap:10px;pointer-events:auto}
-.driveBtn{width:67px;height:67px;border-radius:17px;background:#030812;border:2px solid var(--blue);color:white;font-size:24px;box-shadow:0 0 14px #00d9ff30;touch-action:none}
-.driveBtn small{display:block;font-size:9px;font-family:Cairo}
-#mission{position:absolute;top:60px;left:50%;transform:translateX(-50%);padding:6px 12px;font-size:10px;white-space:nowrap}
-#rotate{display:none;position:fixed;inset:0;background:#030812;z-index:10;align-items:center;justify-content:center;text-align:center}
-#rotate div{border:1px solid var(--blue);padding:25px;border-radius:18px}
-#rotate h2{color:var(--blue)}
-#toast{position:absolute;top:110px;left:50%;transform:translateX(-50%);background:#030812;border:1px solid var(--blue);padding:8px 15px;border-radius:9px;font-size:11px;display:none}
-@media(orientation:portrait){#rotate{display:flex}}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d16;color:white;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block}
+#game{position:fixed;inset:0}
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:5;pointer-events:none}
+.brand{font-weight:900;color:#55dfff;text-shadow:0 0 12px #00bfff;font-size:17px}
+#speed{background:#071522dd;border:1px solid #00cfff;border-radius:12px;padding:8px 13px;font-size:14px}
+#menu{position:fixed;top:58px;right:10px;display:flex;gap:6px;z-index:8;flex-wrap:wrap;max-width:75%}
+button{background:#071522eF;border:1px solid #00cfff;color:white;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:bold;touch-action:none}
+button:active{background:#007ca5;transform:scale(.96)}
+#controls{position:fixed;inset:0;z-index:7;pointer-events:none}
+#steer{position:absolute;bottom:22px;left:15px;display:flex;gap:12px;pointer-events:auto}
+#pedals{position:absolute;bottom:22px;right:15px;display:flex;gap:12px;pointer-events:auto}
+.control{width:67px;height:67px;border-radius:50%;font-size:26px;background:#071522d9;border:2px solid #00cfff;box-shadow:0 0 15px #00aaff66;display:grid;place-items:center}
+.control.gas{border-color:#24e6a3;color:#24e6a3}
+.control.brake{border-color:#ff6478;color:#ff6478}
+#hint{position:fixed;bottom:104px;left:0;right:0;text-align:center;color:#c5eaff;font-size:12px;text-shadow:0 1px 4px black;z-index:4;pointer-events:none}
+#cityname{position:fixed;top:58px;left:10px;background:#071522cc;border:1px solid #00cfff;border-radius:10px;padding:8px 12px;font-size:12px;z-index:5}
 @media(max-height:430px){
- #brand{top:3px;padding:1px 15px}
- #brand strong{font-size:13px}
- #brand small{font-size:7px}
- #city,#speed{top:4px}
- #menu{top:39px}
- #mission{top:42px}
- .driveBtn{width:58px;height:58px}
- #steer,#pedals{bottom:9px}
+ #top{top:5px}
+ #menu{top:48px}
+ #cityname{top:48px}
+ .control{width:58px;height:58px}
+ #steer,#pedals{bottom:10px}
+ #hint{bottom:75px}
 }
 </style>
 </head>
 <body>
-
-<div id="ui">
- <div id="brand" class="panel">
-  <strong>ليالي صنعاء</strong>
-  <small>LAYALI SANA'A • DRIVING SIMULATOR</small>
+<div id="game"></div>
+<div id="top">
+ <div class="brand">ليالي صنعاء ✦</div>
+ <div id="speed">0 كم/س</div>
+</div>
+<div id="cityname">📍 صنعاء</div>
+<div id="menu">
+ <button id="vehicle">🚗 السيارة</button>
+ <button id="camera">📷 الكاميرا</button>
+ <button id="city">🏙️ المدينة</button>
+</div>
+<div id="hint">اضغط البنزين للانطلاق • استخدم الأسهم للتوجيه</div>
+<div id="controls">
+ <div id="steer">
+  <button class="control" id="left">◀</button>
+  <button class="control" id="right">▶</button>
  </div>
- <div id="city" class="panel">🇾🇪 صنعاء</div>
- <div id="speed" class="panel"><strong id="speedNum">0</strong><small>كم / ساعة</small></div>
- <div id="menu">
-  <button class="uiBtn" id="vehicleBtn">🚘 المركبة</button>
-  <button class="uiBtn" id="cameraBtn">📷 الكاميرا</button>
-  <button class="uiBtn" id="cityBtn">🏙️ المدينة</button>
- </div>
- <div id="mission" class="panel">📍 تجوّل في المدينة واستكشف الطرق</div>
- <div id="toast"></div>
- <div id="controls">
-  <div id="steer">
-   <button class="driveBtn" id="left">◀<small>يسار</small></button>
-   <button class="driveBtn" id="right">▶<small>يمين</small></button>
-  </div>
-  <div id="pedals">
-   <button class="driveBtn" id="brake">▤<small>فرامل</small></button>
-   <button class="driveBtn" id="gas">▲<small>بنزين</small></button>
-  </div>
+ <div id="pedals">
+  <button class="control brake" id="brake">■</button>
+  <button class="control gas" id="gas">▲</button>
  </div>
 </div>
-
-<div id="rotate"><div><div style="font-size:45px">⟳</div><h2>أدر الهاتف بالعرض</h2><p>ليالي صنعاء تنتظرك!</p></div></div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+const game=document.getElementById('game');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x8ab9d2);
-scene.fog=new THREE.Fog(0x8ab9d2,65,190);
+scene.background=new THREE.Color(0x91b9d2);
+scene.fog=new THREE.Fog(0x91b9d2,90,330);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,400);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1200);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+game.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xd7edff,0x574331,1.8));
-const sun=new THREE.DirectionalLight(0xffe2b2,2.1);
-sun.position.set(35,60,20);
+scene.add(new THREE.HemisphereLight(0xd8efff,0x806447,2));
+const sun=new THREE.DirectionalLight(0xffedcf,2.1);
+sun.position.set(-45,85,35);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
-const asphalt=mat(0x30343a),sand=mat(0xc5a778),white=mat(0xffffff);
-const dark=mat(0x111923),glass=new THREE.MeshStandardMaterial({color:0x23485b,metalness:.35,roughness:.25});
-const gold=mat(0xb48a4a),buildingColors=[0xb99068,0xd2b78e,0x9d8065,0xe1c9a1,0x8d7563];
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),sand);
-ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
-
-const roadMat=asphalt;
-function road(x,z,w,d){
- const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadMat);
- m.rotation.x=-Math.PI/2;m.position.set(x,.01,z);scene.add(m);
-}
-road(0,0,16,380);
-road(0,0,380,16);
-road(-65,0,10,380);road(65,0,10,380);
-road(0,-65,380,10);road(0,65,380,10);
-
-function line(x,z,w,d){
- const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),white);
- m.rotation.x=-Math.PI/2;m.position.set(x,.025,z);scene.add(m);
-}
-for(let z=-180;z<180;z+=12){
- line(0,z,.18,5);
- line(-65,z,.13,5);line(65,z,.13,5);
-}
-for(let x=-180;x<180;x+=12)line(x,0,5,.18);
-
-const buildingGroup=new THREE.Group();scene.add(buildingGroup);
-function building(x,z,city){
- const h=city==='عدن'?8+Math.random()*12:12+Math.random()*19;
- const w=7+Math.random()*5,d=7+Math.random()*5;
- const color=buildingColors[Math.floor(Math.random()*buildingColors.length)];
- const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
- body.position.set(x,h/2,z);body.castShadow=true;body.receiveShadow=true;
- buildingGroup.add(body);
- // نوافذ وزخارف الواجهة
- for(let y=2;y<h-1;y+=3){
-  for(let xx=-w/2+1;xx<w/2;xx+=2.5){
-   const win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.25,.12),glass);
-   win.position.set(x+xx,y,z-d/2-.08);buildingGroup.add(win);
+function texture(kind){
+ const c=document.createElement('canvas');
+ c.width=c.height=512;
+ const x=c.getContext('2d');
+ const base={road:'#34383b',sand:'#c6a779',wall:'#c9b18d',brick:'#a98260'}[kind];
+ x.fillStyle=base;x.fillRect(0,0,512,512);
+ for(let i=0;i<7500;i++){
+  const px=Math.random()*512,py=Math.random()*512;
+  const a=Math.random()*.13;
+  x.fillStyle=kind==='road'?`rgba(255,255,255,${a})`:`rgba(65,40,20,${a})`;
+  x.fillRect(px,py,Math.random()*4+1,Math.random()*3+1);
+ }
+ if(kind==='wall'||kind==='brick'){
+  x.strokeStyle='rgba(75,48,27,.23)';x.lineWidth=3;
+  for(let y=25;y<512;y+=48){
+   x.beginPath();x.moveTo(0,y);x.lineTo(512,y);x.stroke();
   }
- }
- if(city!=='عدن'){
-  const top=new THREE.Mesh(new THREE.BoxGeometry(w*.45,1.5,d*.45),mat(0x9a7853));
-  top.position.set(x,h+.7,z);buildingGroup.add(top);
- }
-}
-function makeCity(name){
- buildingGroup.clear();
- for(let x=-150;x<=150;x+=25){
-  for(let z=-150;z<=150;z+=25){
-   if(Math.abs(x)<13||Math.abs(z)<13||Math.abs(x-65)<10||Math.abs(x+65)<10||Math.abs(z-65)<10||Math.abs(z+65)<10)continue;
-   building(x+(Math.random()-0.5)*6,z+(Math.random()-0.5)*6,name);
-  }
- }
- // نخيل للمدينة الساحلية
- if(name==='عدن'){
-  for(let i=0;i<35;i++){
-   const x=(Math.random()-.5)*300,z=(Math.random()-.5)*300;
-   if(Math.abs(x)<13||Math.abs(z)<13)continue;
-   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,5,7),mat(0x76502b));
-   trunk.position.set(x,2.5,z);buildingGroup.add(trunk);
-   for(let a=0;a<7;a++){
-    const leaf=new THREE.Mesh(new THREE.ConeGeometry(.7,4,5),mat(0x287a3b));
-    leaf.position.set(x+Math.sin(a)*1.2,5,z+Math.cos(a)*1.2);
-    leaf.rotation.z=Math.PI/2;buildingGroup.add(leaf);
+  for(let y=25;y<512;y+=96){
+   for(let xx=0;xx<512;xx+=90){
+    x.strokeRect(xx+(y%2?0:45),y,90,48);
    }
   }
  }
+ const t=new THREE.CanvasTexture(c);
+ t.colorSpace=THREE.SRGBColorSpace;
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;
+ return t;
 }
-let cityName='صنعاء';
-makeCity(cityName);
+const roadTex=texture('road');roadTex.repeat.set(2,18);
+const sandTex=texture('sand');sandTex.repeat.set(35,35);
+const wallTex=texture('wall');wallTex.repeat.set(2,3);
+const brickTex=texture('brick');brickTex.repeat.set(2,3);
 
-const vehicle=new THREE.Group();scene.add(vehicle);
-const wheelMeshes=[];
-const wheelGeo=new THREE.CylinderGeometry(.48,.48,.28,16);
-function makeVehicle(type){
- vehicle.clear();wheelMeshes.length=0;
- const bus=type==='bus';
- const length=bus?9:5.2,width=bus?2.5:2.1,height=bus?2.8:1.35;
- const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,length),mat(bus?0xd7e1e7:0x0b79aa,.35));
- body.position.y=bus?1.75:1.15;body.castShadow=true;vehicle.add(body);
- const roof=new THREE.Mesh(new THREE.BoxGeometry(width*.94,bus?.4:.45,length*.92),mat(bus?0xe4e9ed:0x0872a0,.4));
- roof.position.y=bus?3.35:1.95;vehicle.add(roof);
- const windshield=new THREE.Mesh(new THREE.BoxGeometry(width*.88,bus?1.05:.75,.08),glass);
- windshield.position.set(0,bus?2.65:1.45,-length/2-.05);
- vehicle.add(windshield);
- const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(width*.8,.7,.08),glass);
- rearGlass.position.set(0,bus?2.65:1.45,length/2+.05);vehicle.add(rearGlass);
- // النوافذ الجانبية
- for(const side of [-1,1]){
-  for(let z=-length/2+1;z<length/2-0.5;z+=bus?1.5:1.8){
-   const win=new THREE.Mesh(new THREE.BoxGeometry(.07,bus?1:.58,.95),glass);
-   win.position.set(side*(width/2+.015),bus?2.65:1.55,z);vehicle.add(win);
+function material(color,roughness=1){
+ return new THREE.MeshStandardMaterial({color,roughness});
+}
+const roadMat=new THREE.MeshStandardMaterial({map:roadTex,roughness:1});
+const sandMat=new THREE.MeshStandardMaterial({map:sandTex,roughness:1});
+const wallMat=new THREE.MeshStandardMaterial({map:wallTex,roughness:1});
+const brickMat=new THREE.MeshStandardMaterial({map:brickTex,roughness:1});
+
+function box(w,h,d,mat,x,y,z,parent=scene){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
+}
+
+// الأرض والطريق
+box(900,.2,1000,sandMat,0,-.25,-300);
+box(13,.12,1000,roadMat,0,-.08,-300);
+const lineMat=material(0xe6dfc7);
+for(let z=120;z>-800;z-=18)box(.13,.025,7,lineMat,0,.005,z);
+for(const x of [-6.35,6.35])box(.18,.15,1000,material(0x9a927f),x,0,-300);
+
+// مبانٍ يمنية
+const buildings=[];
+function building(x,z,w,h,d,cityIndex){
+ const colors=[0xb99a76,0xcbb18d,0xa77e5e,0xd0b58c,0x9d846e];
+ const b=new THREE.Group();scene.add(b);
+ const mat=cityIndex===0?brickMat:wallMat;
+ box(w,h,d,mat,0,h/2,0,b);
+ // حواف السطح
+ box(w+.25,.18,d+.25,material(0x80634c),0,h,0,b);
+ // نوافذ الواجهة
+ const rows=Math.max(2,Math.floor(h/3));
+ for(let r=0;r<rows;r++){
+  for(let col=-1;col<=1;col++){
+   const win=box(.65,1,.09,material(0x263b4a),col*w*.27,1.8+r*2.1,d/2+.06,b);
+   box(.78,.12,.12,material(0x8b6d50),col*w*.27,2.32+r*2.1,d/2+.1,b);
   }
  }
- // الأضواء
- for(const side of [-1,1]){
-  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.45,.2,.08),mat(0xe9f8ff));
-  lamp.position.set(side*.65,.95,-length/2-.05);vehicle.add(lamp);
-  const rear=new THREE.Mesh(new THREE.BoxGeometry(.35,.22,.08),mat(0xe32222));
-  rear.position.set(side*.7,.95,length/2+.05);vehicle.add(rear);
- }
- const wheelZ=bus?3.1:1.65;
- for(const x of [-width/2-.03,width/2+.03]){
-  for(const z of [-wheelZ,wheelZ]){
-   const wheel=new THREE.Mesh(wheelGeo,mat(0x151719));
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(x,.55,z);
-   vehicle.add(wheel);wheelMeshes.push(wheel);
+ b.position.set(x,0,z);
+ buildings.push(b);
+}
+let currentCity=0;
+function buildCity(){
+ for(const b of buildings)scene.remove(b);
+ buildings.length=0;
+ for(let z=100;z>-800;z-=24){
+  for(const side of [-1,1]){
+   const w=7+Math.random()*7,h=8+Math.random()*19,d=8+Math.random()*8;
+   building(side*(12+w/2+Math.random()*5),z-Math.random()*12,w,h,d,currentCity);
   }
  }
 }
-let vehicleType='car';makeVehicle(vehicleType);
-let speed=0,steering=0,heading=0;
+buildCity();
+
+// أشجار بسيطة
+const treeMat=material(0x315d39);
+const trunkMat=material(0x67472e);
+for(let z=80;z>-750;z-=48){
+ for(const side of [-1,1]){
+  const x=side*(9+Math.random()*2);
+  const g=new THREE.Group();scene.add(g);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,7),trunkMat);
+  trunk.position.y=1;g.add(trunk);
+  const leaves=new THREE.Mesh(new THREE.SphereGeometry(1.25,8,7),treeMat);
+  leaves.position.y=2.6;g.add(leaves);
+  g.position.set(x,0,z);
+ }
+}
+
+// المركبة
+const car=new THREE.Group();scene.add(car);
+const wheels=[];
+let isBus=false;
+function makeVehicle(){
+ while(car.children.length)car.remove(car.children[0]);
+ wheels.length=0;
+ const bodyMat=material(isBus?0xd6d8db:0x087cae,.35);
+ if(isBus){
+  box(2.5,2.5,7,bodyMat,0,1.7,0,car);
+  box(2.25,.9,6.8,material(0x172d3c,.2),0,2.4,0,car);
+  for(let z=-2.5;z<=2.5;z+=1.25){
+   box(.04,.9,.06,material(0x8fc6db),-1.16,2.4,z,car);
+   box(.04,.9,.06,material(0x8fc6db),1.16,2.4,z,car);
+  }
+ }else{
+  box(2.15,.65,4.3,bodyMat,0,1,0,car);
+  box(1.75,.8,2.1,material(0x1a3545,.2),0,1.68,-.25,car);
+  box(1.9,.18,1.1,material(0x087cae),0,1.43,1.25,car);
+ }
+ const wheelMat=material(0x151719);
+ for(const x of [-1,1]){
+  for(const z of (isBus?[-2.3,2.3]:[-1.35,1.35])){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(isBus?.48:.38,isBus?.48:.38,.25,16),wheelMat);
+   wheel.rotation.z=Math.PI/2;wheel.position.set(x*(isBus?1.25:1.12),.48,z);
+   wheel.castShadow=true;car.add(wheel);wheels.push(wheel);
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.27,12),material(0x9aa9b2));
+   hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);car.add(hub);
+  }
+ }
+ box(1.7,.12,.15,material(0xfff1c0),0,.9,isBus?3.5:2.15,car);
+ car.position.set(0,0,5);
+}
+makeVehicle();
+
+// أدوات القيادة
 let gas=false,braking=false,left=false,right=false;
-let cameraMode=0;
-
-const start={x:0,z:0};
-vehicle.position.set(0,0,0);
-
-function setHold(id,fn){
+function hold(id,fn){
  const el=document.getElementById(id);
  el.addEventListener('pointerdown',e=>{e.preventDefault();fn(true);el.setPointerCapture(e.pointerId)});
- el.addEventListener('pointerup',()=>fn(false));
+ el.addEventListener('pointerup',e=>{e.preventDefault();fn(false)});
  el.addEventListener('pointercancel',()=>fn(false));
  el.addEventListener('lostpointercapture',()=>fn(false));
 }
-setHold('gas',v=>gas=v);
-setHold('brake',v=>braking=v);
-setHold('left',v=>left=v);
-setHold('right',v=>right=v);
+hold('gas',v=>gas=v);
+hold('brake',v=>braking=v);
+hold('left',v=>left=v);
+hold('right',v=>right=v);
 
-function showToast(t){
- const el=document.getElementById('toast');el.textContent=t;el.style.display='block';
- clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.style.display='none',1800);
-}
-document.getElementById('vehicleBtn').onclick=()=>{
- vehicleType=vehicleType==='car'?'bus':'car';
- makeVehicle(vehicleType);speed=0;
- showToast(vehicleType==='bus'?'تم اختيار الباص':'تم اختيار السيارة');
+let speed=0,steer=0,inside=false;
+document.getElementById('vehicle').onclick=()=>{
+ isBus=!isBus;makeVehicle();
+ document.getElementById('vehicle').textContent=isBus?'🚌 الباص':'🚗 السيارة';
 };
-document.getElementById('cameraBtn').onclick=()=>{
- cameraMode=(cameraMode+1)%2;
- showToast(cameraMode===0?'الكاميرا الخارجية':'كاميرا داخل المركبة');
+document.getElementById('camera').onclick=()=>{inside=!inside;};
+const cities=['صنعاء','عدن','تعز'];
+document.getElementById('city').onclick=()=>{
+ currentCity=(currentCity+1)%3;
+ document.getElementById('cityname').textContent='📍 '+cities[currentCity];
+ const skies=[0x91b9d2,0xd9b18a,0x9bb9c4];
+ scene.background.setHex(skies[currentCity]);
+ scene.fog.color.setHex(skies[currentCity]);
 };
-document.getElementById('cityBtn').onclick=()=>{
- const cities=['صنعاء','عدن','تعز'];
- const index=(cities.indexOf(cityName)+1)%cities.length;
- cityName=cities[index];makeCity(cityName);
- document.getElementById('city').textContent='🇾🇪 '+cityName;
- showToast('أهلاً بك في '+cityName);
- vehicle.position.set(0,0,0);heading=0;speed=0;
-};
+
+// لوحة المفاتيح
+const keys={};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 
 const clock=new THREE.Clock();
-function update(dt){
- const maxSpeed=vehicleType==='bus'?25:38;
- if(gas)speed+=20*dt;
- else speed-=5*dt;
- if(braking)speed-=35*dt;
- speed=Math.max(-8,Math.min(maxSpeed,speed));
- if(Math.abs(speed)<.15)speed=0;
- const turn=(left?1:0)-(right?1:0);
- if(Math.abs(speed)>.5)heading+=turn*dt*(1.5+Math.abs(speed)*.025)*Math.sign(speed);
- vehicle.rotation.y=heading;
- const forward=new THREE.Vector3(-Math.sin(heading),0,-Math.cos(heading));
- vehicle.position.addScaledVector(forward,speed*dt*.45);
- // حدود منطقة القيادة
- vehicle.position.x=THREE.MathUtils.clamp(vehicle.position.x,-185,185);
- vehicle.position.z=THREE.MathUtils.clamp(vehicle.position.z,-185,185);
- for(const wheel of wheelMeshes)wheel.rotation.x+=speed*dt*.5;
- document.getElementById('speedNum').textContent=Math.round(Math.abs(speed)*3.6);
-}
-function updateCamera(dt){
- const forward=new THREE.Vector3(-Math.sin(heading),0,-Math.cos(heading));
- const target=new THREE.Vector3();
- if(cameraMode===0){
-  target.copy(vehicle.position).addScaledVector(forward,-9);
-  target.y+=5;
-  camera.position.lerp(target,1-Math.exp(-4*dt));
-  const look=vehicle.position.clone();look.y+=1.3;
-  camera.lookAt(look);
- }else{
-  const inside=vehicle.position.clone().addScaledVector(forward,-.5);
-  inside.y=2.35;
-  camera.position.lerp(inside,1-Math.exp(-7*dt));
-  camera.rotation.set(0,heading,0);
- }
-}
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
- update(dt);updateCamera(dt);
+ const accelerating=gas||keys['w']||keys['arrowup'];
+ const stopping=braking||keys['s']||keys['arrowdown'];
+ const turningLeft=left||keys['a']||keys['arrowleft'];
+ const turningRight=right||keys['d']||keys['arrowright'];
+
+ if(accelerating)speed=Math.min(speed+22*dt,115);
+ else speed=Math.max(speed-9*dt,0);
+ if(stopping)speed=Math.max(speed-55*dt,0);
+
+ const turn=(turningRight?1:0)-(turningLeft?1:0);
+ steer+=(turn-steer)*Math.min(5*dt,1);
+ car.position.x+=steer*speed*.012;
+ car.position.x=THREE.MathUtils.clamp(car.position.x,-4.5,4.5);
+ car.rotation.y=-steer*.13;
+ wheels.forEach(w=>w.rotation.x+=speed*dt*.07);
+
+ document.getElementById('speed').textContent=Math.round(speed)+' كم/س';
+
+ // الكاميرا الخارجية والداخلية
+ if(inside){
+  const target=new THREE.Vector3(car.position.x,2.15,car.position.z-0.25);
+  camera.position.lerp(target,.12);
+  camera.rotation.set(0,0,0);
+  camera.lookAt(car.position.x,1.9,-20);
+ }else{
+  const target=new THREE.Vector3(car.position.x,5.2,car.position.z+10);
+  camera.position.lerp(target,.09);
+  camera.lookAt(car.position.x,1,-18);
+ }
  renderer.render(scene,camera);
 }
 animate();
 
-window.addEventListener('resize',()=>{
+addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
