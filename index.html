@@ -3,504 +3,296 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#05070c">
-<title>VOXEL WORLD | NEON</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="theme-color" content="#030812">
+<title>ليالي صنعاء | LAYALI SANA'A</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;overflow:hidden;
- background:#000;color:#eafaff;
- font-family:'Cairo',sans-serif;
- touch-action:none;user-select:none
-}
-canvas{display:block;position:fixed;inset:0}
-:root{
- --blue:#00d9ff;
- --blue2:#007cff;
- --panel:#050a12;
- --border:#075b80;
-}
-#interface{
- position:fixed;inset:0;pointer-events:none;
-}
-.panel{
- background:#03070e;
- border:1px solid var(--border);
- box-shadow:0 0 12px #00cfff20,inset 0 0 15px #003b5a25;
- border-radius:13px;
-}
-#header{
- position:absolute;top:9px;left:50%;
- transform:translateX(-50%);
- padding:5px 22px;text-align:center;
- min-width:180px;
- border:1px solid var(--blue);
- background:#02060d;
- box-shadow:0 0 15px #00cfff40;
-}
-#logo{
- font-size:17px;font-weight:900;letter-spacing:2px;
- color:var(--blue);text-shadow:0 0 12px var(--blue)
-}
-#subtitle{font-size:9px;color:#9bdff0;letter-spacing:2px}
-#save{
- position:absolute;top:10px;right:10px;
- pointer-events:auto;border:1px solid var(--blue);
- background:#03070e;color:var(--blue);
- border-radius:10px;padding:8px 14px;
- font-family:inherit;font-weight:800;font-size:12px;
-}
-#status{
- position:absolute;top:10px;left:10px;
- padding:7px 12px;font-size:11px;color:#bdefff;
-}
-#leftControls{
- position:absolute;bottom:18px;left:18px;
- width:145px;height:145px;
- pointer-events:auto;
-}
-#joystick{
- position:absolute;inset:0;border-radius:50%;
- border:2px solid #08759a;
- background:#030a12;
- box-shadow:0 0 18px #00cfff25,inset 0 0 20px #00507030;
- touch-action:none;
-}
-#stick{
- position:absolute;width:57px;height:57px;
- left:42px;top:42px;border-radius:50%;
- background:#061b2b;border:2px solid var(--blue);
- box-shadow:0 0 15px #00cfff80;
-}
-#rightControls{
- position:absolute;bottom:17px;right:16px;
- width:190px;height:155px;
- pointer-events:none;
-}
-.action{
- position:absolute;pointer-events:auto;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;gap:1px;
- background:#03070e;color:#eafaff;
- border:1px solid var(--blue);
- border-radius:14px;
- box-shadow:0 0 13px #00cfff35;
- font-family:inherit;font-weight:800;
- touch-action:none;
-}
-.action .symbol{font-size:23px;color:var(--blue)}
-.action small{font-size:9px;color:#b4eaff}
-#jump{right:0;top:0;width:66px;height:66px}
-#break{right:78px;top:0;width:66px;height:66px}
-#place{right:0;bottom:0;width:66px;height:66px}
-#inventory{
- position:absolute;bottom:10px;left:50%;
- transform:translateX(-50%);
- display:flex;gap:5px;padding:6px;
- pointer-events:auto;
- background:#03070e;border:1px solid var(--border);
- border-radius:12px;
-}
-.slot{
- width:43px;height:43px;
- display:flex;align-items:center;justify-content:center;
- background:#080f19;border:1px solid #16435c;
- border-radius:8px;font-size:22px;
-}
-.slot.active{
- border:2px solid var(--blue);
- box-shadow:0 0 12px #00cfff80;
- background:#062034;
-}
-#rotate{
- display:none;position:fixed;inset:0;z-index:20;
- background:#02050a;color:white;
- align-items:center;justify-content:center;
- text-align:center;padding:25px;
-}
-#rotate .box{
- max-width:300px;padding:25px;
- background:#030a13;border:1px solid var(--blue);
- border-radius:18px;box-shadow:0 0 25px #00cfff30;
-}
-#rotate .icon{font-size:48px;color:var(--blue)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030812;color:white;font-family:Cairo,Arial;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;display:block}
+:root{--blue:#00d9ff;--panel:#030812}
+#ui{position:fixed;inset:0;pointer-events:none}
+.panel{background:#030812;border:1px solid #08799b;box-shadow:0 0 14px #00d9ff22;border-radius:12px}
+#brand{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:5px 20px;text-align:center;white-space:nowrap}
+#brand strong{font-size:17px;color:var(--blue);letter-spacing:1px}
+#brand small{display:block;font-size:9px;color:#b5eaff}
+#city{position:absolute;top:9px;right:9px;padding:7px 11px;font-size:11px}
+#speed{position:absolute;top:9px;left:9px;padding:6px 12px;text-align:center}
+#speed strong{font-size:22px;color:var(--blue)}
+#speed small{display:block;font-size:9px}
+#menu{position:absolute;top:57px;left:9px;display:flex;gap:5px;pointer-events:auto}
+.uiBtn{background:#030812;color:#e9faff;border:1px solid #08799b;border-radius:9px;padding:7px 10px;font-family:inherit;font-size:10px;font-weight:800}
+#controls{position:absolute;inset:0}
+#steer{position:absolute;bottom:16px;left:17px;display:flex;gap:10px;pointer-events:auto}
+#pedals{position:absolute;bottom:16px;right:17px;display:flex;gap:10px;pointer-events:auto}
+.driveBtn{width:67px;height:67px;border-radius:17px;background:#030812;border:2px solid var(--blue);color:white;font-size:24px;box-shadow:0 0 14px #00d9ff30;touch-action:none}
+.driveBtn small{display:block;font-size:9px;font-family:Cairo}
+#mission{position:absolute;top:60px;left:50%;transform:translateX(-50%);padding:6px 12px;font-size:10px;white-space:nowrap}
+#rotate{display:none;position:fixed;inset:0;background:#030812;z-index:10;align-items:center;justify-content:center;text-align:center}
+#rotate div{border:1px solid var(--blue);padding:25px;border-radius:18px}
 #rotate h2{color:var(--blue)}
-#toast{
- position:absolute;top:76px;left:50%;
- transform:translateX(-50%);
- background:#03070e;border:1px solid var(--blue);
- padding:7px 14px;border-radius:9px;
- font-size:11px;display:none;
-}
-@media(orientation:portrait){
- #rotate{display:flex}
-}
+#toast{position:absolute;top:110px;left:50%;transform:translateX(-50%);background:#030812;border:1px solid var(--blue);padding:8px 15px;border-radius:9px;font-size:11px;display:none}
+@media(orientation:portrait){#rotate{display:flex}}
 @media(max-height:430px){
- #header{top:5px;padding:2px 15px}
- #logo{font-size:13px}
- #subtitle{font-size:8px}
- #save,#status{top:5px}
- #leftControls{width:112px;height:112px;bottom:12px;left:12px}
- #stick{width:47px;height:47px;left:31px;top:31px}
- #rightControls{bottom:9px;right:9px;transform:scale(.85);transform-origin:bottom right}
- #inventory{bottom:5px;padding:4px}
- .slot{width:36px;height:36px;font-size:18px}
+ #brand{top:3px;padding:1px 15px}
+ #brand strong{font-size:13px}
+ #brand small{font-size:7px}
+ #city,#speed{top:4px}
+ #menu{top:39px}
+ #mission{top:42px}
+ .driveBtn{width:58px;height:58px}
+ #steer,#pedals{bottom:9px}
 }
 </style>
 </head>
-
 <body>
-<div id="interface">
- <div id="header" class="panel">
-  <div id="logo">VOXEL WORLD</div>
-  <div id="subtitle">NEON EDITION</div>
- </div>
 
- <button id="save">💾 حفظ العالم</button>
- <div id="status" class="panel">● وضع اللعب</div>
+<div id="ui">
+ <div id="brand" class="panel">
+  <strong>ليالي صنعاء</strong>
+  <small>LAYALI SANA'A • DRIVING SIMULATOR</small>
+ </div>
+ <div id="city" class="panel">🇾🇪 صنعاء</div>
+ <div id="speed" class="panel"><strong id="speedNum">0</strong><small>كم / ساعة</small></div>
+ <div id="menu">
+  <button class="uiBtn" id="vehicleBtn">🚘 المركبة</button>
+  <button class="uiBtn" id="cameraBtn">📷 الكاميرا</button>
+  <button class="uiBtn" id="cityBtn">🏙️ المدينة</button>
+ </div>
+ <div id="mission" class="panel">📍 تجوّل في المدينة واستكشف الطرق</div>
  <div id="toast"></div>
-
- <div id="leftControls">
-  <div id="joystick"><div id="stick"></div></div>
- </div>
-
- <div id="rightControls">
-  <button id="jump" class="action">
-   <span class="symbol">⬆</span><small>قفز</small>
-  </button>
-  <button id="break" class="action">
-   <span class="symbol">⛏</span><small>تكسير</small>
-  </button>
-  <button id="place" class="action">
-   <span class="symbol">▦</span><small>بناء</small>
-  </button>
- </div>
-
- <div id="inventory">
-  <div class="slot active" data-type="grass">🌿</div>
-  <div class="slot" data-type="dirt">🟫</div>
-  <div class="slot" data-type="stone">🪨</div>
-  <div class="slot" data-type="wood">🪵</div>
-  <div class="slot" data-type="leaves">🍃</div>
+ <div id="controls">
+  <div id="steer">
+   <button class="driveBtn" id="left">◀<small>يسار</small></button>
+   <button class="driveBtn" id="right">▶<small>يمين</small></button>
+  </div>
+  <div id="pedals">
+   <button class="driveBtn" id="brake">▤<small>فرامل</small></button>
+   <button class="driveBtn" id="gas">▲<small>بنزين</small></button>
+  </div>
  </div>
 </div>
 
-<div id="rotate">
- <div class="box">
-  <div class="icon">⟳</div>
-  <h2>أدر هاتفك بالعرض</h2>
-  <p>استمتع بعالم VOXEL WORLD على الشاشة الأفقية.</p>
- </div>
-</div>
+<div id="rotate"><div><div style="font-size:45px">⟳</div><h2>أدر الهاتف بالعرض</h2><p>ليالي صنعاء تنتظرك!</p></div></div>
 
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x83c9ec);
-scene.fog=new THREE.Fog(0x83c9ec,28,75);
+scene.background=new THREE.Color(0x8ab9d2);
+scene.fog=new THREE.Fog(0x8ab9d2,65,190);
 
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,150);
-camera.rotation.order='YXZ';
-
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,400);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xc8eaff,0x52613b,1.6));
-
-const sun=new THREE.DirectionalLight(0xffefc9,2);
-sun.position.set(20,35,15);
+scene.add(new THREE.HemisphereLight(0xd7edff,0x574331,1.8));
+const sun=new THREE.DirectionalLight(0xffe2b2,2.1);
+sun.position.set(35,60,20);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-const materials={
- grass:new THREE.MeshStandardMaterial({color:0x59a844}),
- dirt:new THREE.MeshStandardMaterial({color:0x87532e}),
- stone:new THREE.MeshStandardMaterial({color:0x858b91}),
- wood:new THREE.MeshStandardMaterial({color:0x79502e}),
- leaves:new THREE.MeshStandardMaterial({color:0x287b35}),
- sand:new THREE.MeshStandardMaterial({color:0xd8c17c})
-};
+const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
+const asphalt=mat(0x30343a),sand=mat(0xc5a778),white=mat(0xffffff);
+const dark=mat(0x111923),glass=new THREE.MeshStandardMaterial({color:0x23485b,metalness:.35,roughness:.25});
+const gold=mat(0xb48a4a),buildingColors=[0xb99068,0xd2b78e,0x9d8065,0xe1c9a1,0x8d7563];
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),sand);
+ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
 
-const geometry=new THREE.BoxGeometry(1,1,1);
-const blocks=new Map();
-const key=(x,y,z)=>`${x},${y},${z}`;
+const roadMat=asphalt;
+function road(x,z,w,d){
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadMat);
+ m.rotation.x=-Math.PI/2;m.position.set(x,.01,z);scene.add(m);
+}
+road(0,0,16,380);
+road(0,0,380,16);
+road(-65,0,10,380);road(65,0,10,380);
+road(0,-65,380,10);road(0,65,380,10);
 
-function addBlock(x,y,z,type){
- const k=key(x,y,z);
- if(blocks.has(k))return;
- const mesh=new THREE.Mesh(geometry,materials[type]||materials.grass);
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- mesh.userData={x,y,z,type};
- scene.add(mesh);
- blocks.set(k,mesh);
+function line(x,z,w,d){
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),white);
+ m.rotation.x=-Math.PI/2;m.position.set(x,.025,z);scene.add(m);
 }
-function removeBlock(mesh){
- const b=mesh.userData;
- blocks.delete(key(b.x,b.y,b.z));
- scene.remove(mesh);
+for(let z=-180;z<180;z+=12){
+ line(0,z,.18,5);
+ line(-65,z,.13,5);line(65,z,.13,5);
 }
-function terrainHeight(x,z){
- return Math.floor(1.5+
- Math.sin(x*.22)*1.1+
- Math.cos(z*.19)*1.2+
- Math.sin((x+z)*.12)*1.1);
-}
+for(let x=-180;x<180;x+=12)line(x,0,5,.18);
 
-for(let x=-24;x<=24;x++){
- for(let z=-24;z<=24;z++){
-  const h=terrainHeight(x,z);
-  for(let y=-2;y<=h;y++){
-   let type=y===h?'grass':y>=h-2?'dirt':'stone';
-   if(h<=0&&y===h)type='sand';
-   addBlock(x,y,z,type);
+const buildingGroup=new THREE.Group();scene.add(buildingGroup);
+function building(x,z,city){
+ const h=city==='عدن'?8+Math.random()*12:12+Math.random()*19;
+ const w=7+Math.random()*5,d=7+Math.random()*5;
+ const color=buildingColors[Math.floor(Math.random()*buildingColors.length)];
+ const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
+ body.position.set(x,h/2,z);body.castShadow=true;body.receiveShadow=true;
+ buildingGroup.add(body);
+ // نوافذ وزخارف الواجهة
+ for(let y=2;y<h-1;y+=3){
+  for(let xx=-w/2+1;xx<w/2;xx+=2.5){
+   const win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.25,.12),glass);
+   win.position.set(x+xx,y,z-d/2-.08);buildingGroup.add(win);
   }
  }
+ if(city!=='عدن'){
+  const top=new THREE.Mesh(new THREE.BoxGeometry(w*.45,1.5,d*.45),mat(0x9a7853));
+  top.position.set(x,h+.7,z);buildingGroup.add(top);
+ }
 }
-
-function makeTree(x,z){
- const h=terrainHeight(x,z);
- for(let y=1;y<=4;y++)addBlock(x,h+y,z,'wood');
- for(let dx=-2;dx<=2;dx++){
-  for(let dz=-2;dz<=2;dz++){
-   for(let dy=2;dy<=5;dy++){
-    if(Math.abs(dx)+Math.abs(dz)+(dy===5?1:0)<5)
-     addBlock(x+dx,h+dy,z+dz,'leaves');
+function makeCity(name){
+ buildingGroup.clear();
+ for(let x=-150;x<=150;x+=25){
+  for(let z=-150;z<=150;z+=25){
+   if(Math.abs(x)<13||Math.abs(z)<13||Math.abs(x-65)<10||Math.abs(x+65)<10||Math.abs(z-65)<10||Math.abs(z+65)<10)continue;
+   building(x+(Math.random()-0.5)*6,z+(Math.random()-0.5)*6,name);
+  }
+ }
+ // نخيل للمدينة الساحلية
+ if(name==='عدن'){
+  for(let i=0;i<35;i++){
+   const x=(Math.random()-.5)*300,z=(Math.random()-.5)*300;
+   if(Math.abs(x)<13||Math.abs(z)<13)continue;
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,5,7),mat(0x76502b));
+   trunk.position.set(x,2.5,z);buildingGroup.add(trunk);
+   for(let a=0;a<7;a++){
+    const leaf=new THREE.Mesh(new THREE.ConeGeometry(.7,4,5),mat(0x287a3b));
+    leaf.position.set(x+Math.sin(a)*1.2,5,z+Math.cos(a)*1.2);
+    leaf.rotation.z=Math.PI/2;buildingGroup.add(leaf);
    }
   }
  }
 }
-for(let i=0;i<42;i++){
- const x=Math.floor(Math.random()*43)-21;
- const z=Math.floor(Math.random()*43)-21;
- if(Math.abs(x)>4||Math.abs(z)>4)makeTree(x,z);
-}
+let cityName='صنعاء';
+makeCity(cityName);
 
-const water=new THREE.Mesh(
- new THREE.PlaneGeometry(18,18),
- new THREE.MeshStandardMaterial({
-  color:0x168bd0,transparent:true,opacity:.8
- })
-);
-water.rotation.x=-Math.PI/2;
-water.position.set(10,.15,-9);
-scene.add(water);
-
-const player={x:0,y:6,z:0,vy:0};
-let yaw=0,pitch=0,grounded=false;
-let joyX=0,joyY=0,selected='grass';
-const keys={};
-
-function updateCamera(){
- camera.position.set(player.x,player.y+.35,player.z);
- camera.rotation.set(pitch,yaw,0);
-}
-function rayTarget(){
- const ray=new THREE.Raycaster();
- ray.setFromCamera(new THREE.Vector2(0,0),camera);
- return ray.intersectObjects([...blocks.values()],false)
- .find(hit=>hit.distance<6);
-}
-function breakBlock(){
- const hit=rayTarget();
- if(hit)removeBlock(hit.object);
-}
-function placeBlock(){
- const hit=rayTarget();
- if(!hit)return;
- const p=hit.object.position.clone().add(hit.face.normal);
- const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);
- if(Math.abs(x-player.x)<1&&Math.abs(z-player.z)<1&&Math.abs(y-player.y)<2)return;
- addBlock(x,y,z,selected);
-}
-
-function jump(){
- if(grounded){player.vy=.22;grounded=false}
-}
-
-function move(){
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
- let mx=0,mz=0;
- if(keys.KeyW){mx+=forward.x;mz+=forward.z}
- if(keys.KeyS){mx-=forward.x;mz-=forward.z}
- if(keys.KeyA){mx-=right.x;mz-=right.z}
- if(keys.KeyD){mx+=right.x;mz+=right.z}
- mx+=right.x*joyX-forward.x*joyY;
- mz+=right.z*joyX-forward.z*joyY;
- const len=Math.hypot(mx,mz);
- if(len>0){
-  player.x+=mx/len*.105;
-  player.z+=mz/len*.105;
- }
- player.vy-=.012;
- player.y+=player.vy;
- const floor=terrainHeight(Math.round(player.x),Math.round(player.z))+1.55;
- if(player.y<=floor){
-  player.y=floor;
-  player.vy=0;
-  grounded=true;
- }else grounded=false;
- updateCamera();
-}
-
-window.addEventListener('keydown',e=>{
- keys[e.code]=true;
- if(e.code==='Space')jump();
-});
-window.addEventListener('keyup',e=>keys[e.code]=false);
-
-const joystick=document.getElementById('joystick');
-const stick=document.getElementById('stick');
-let joyPointer=null;
-
-joystick.addEventListener('pointerdown',e=>{
- joyPointer=e.pointerId;
- joystick.setPointerCapture(e.pointerId);
- updateJoy(e);
-});
-joystick.addEventListener('pointermove',e=>{
- if(e.pointerId===joyPointer)updateJoy(e);
-});
-function updateJoy(e){
- const r=joystick.getBoundingClientRect();
- let dx=e.clientX-r.left-r.width/2;
- let dy=e.clientY-r.top-r.height/2;
- const max=r.width*.32;
- const len=Math.hypot(dx,dy);
- if(len>max){dx=dx/len*max;dy=dy/len*max}
- joyX=dx/max;joyY=dy/max;
- stick.style.transform=`translate(${dx}px,${dy}px)`;
-}
-function resetJoy(){
- joyPointer=null;joyX=0;joyY=0;
- stick.style.transform='translate(0,0)';
-}
-joystick.addEventListener('pointerup',resetJoy);
-joystick.addEventListener('pointercancel',resetJoy);
-
-let look=null;
-renderer.domElement.addEventListener('pointerdown',e=>{
- if(e.pointerType==='mouse'){
-  if(e.button===0)breakBlock();
-  if(e.button===2)placeBlock();
-  if(e.clientX>innerWidth*.35){
-   look={x:e.clientX,y:e.clientY};
-   renderer.domElement.setPointerCapture(e.pointerId);
+const vehicle=new THREE.Group();scene.add(vehicle);
+const wheelMeshes=[];
+const wheelGeo=new THREE.CylinderGeometry(.48,.48,.28,16);
+function makeVehicle(type){
+ vehicle.clear();wheelMeshes.length=0;
+ const bus=type==='bus';
+ const length=bus?9:5.2,width=bus?2.5:2.1,height=bus?2.8:1.35;
+ const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,length),mat(bus?0xd7e1e7:0x0b79aa,.35));
+ body.position.y=bus?1.75:1.15;body.castShadow=true;vehicle.add(body);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(width*.94,bus?.4:.45,length*.92),mat(bus?0xe4e9ed:0x0872a0,.4));
+ roof.position.y=bus?3.35:1.95;vehicle.add(roof);
+ const windshield=new THREE.Mesh(new THREE.BoxGeometry(width*.88,bus?1.05:.75,.08),glass);
+ windshield.position.set(0,bus?2.65:1.45,-length/2-.05);
+ vehicle.add(windshield);
+ const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(width*.8,.7,.08),glass);
+ rearGlass.position.set(0,bus?2.65:1.45,length/2+.05);vehicle.add(rearGlass);
+ // النوافذ الجانبية
+ for(const side of [-1,1]){
+  for(let z=-length/2+1;z<length/2-0.5;z+=bus?1.5:1.8){
+   const win=new THREE.Mesh(new THREE.BoxGeometry(.07,bus?1:.58,.95),glass);
+   win.position.set(side*(width/2+.015),bus?2.65:1.55,z);vehicle.add(win);
   }
  }
-});
-renderer.domElement.addEventListener('pointermove',e=>{
- if(look&&e.pointerType==='mouse'){
-  const dx=e.clientX-look.x,dy=e.clientY-look.y;
-  yaw-=dx*.006;
-  pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*.006));
-  look={x:e.clientX,y:e.clientY};
+ // الأضواء
+ for(const side of [-1,1]){
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.45,.2,.08),mat(0xe9f8ff));
+  lamp.position.set(side*.65,.95,-length/2-.05);vehicle.add(lamp);
+  const rear=new THREE.Mesh(new THREE.BoxGeometry(.35,.22,.08),mat(0xe32222));
+  rear.position.set(side*.7,.95,length/2+.05);vehicle.add(rear);
  }
-});
-renderer.domElement.addEventListener('pointerup',()=>look=null);
-renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
-
-let touchLook=null;
-renderer.domElement.addEventListener('touchstart',e=>{
- for(const t of e.changedTouches){
-  if(t.clientX>innerWidth*.35){
-   touchLook={id:t.identifier,x:t.clientX,y:t.clientY};
+ const wheelZ=bus?3.1:1.65;
+ for(const x of [-width/2-.03,width/2+.03]){
+  for(const z of [-wheelZ,wheelZ]){
+   const wheel=new THREE.Mesh(wheelGeo,mat(0x151719));
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x,.55,z);
+   vehicle.add(wheel);wheelMeshes.push(wheel);
   }
  }
-},{passive:true});
-renderer.domElement.addEventListener('touchmove',e=>{
- for(const t of e.changedTouches){
-  if(touchLook&&t.identifier===touchLook.id){
-   const dx=t.clientX-touchLook.x;
-   const dy=t.clientY-touchLook.y;
-   yaw-=dx*.006;
-   pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*.006));
-   touchLook.x=t.clientX;
-   touchLook.y=t.clientY;
-  }
+}
+let vehicleType='car';makeVehicle(vehicleType);
+let speed=0,steering=0,heading=0;
+let gas=false,braking=false,left=false,right=false;
+let cameraMode=0;
+
+const start={x:0,z:0};
+vehicle.position.set(0,0,0);
+
+function setHold(id,fn){
+ const el=document.getElementById(id);
+ el.addEventListener('pointerdown',e=>{e.preventDefault();fn(true);el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointerup',()=>fn(false));
+ el.addEventListener('pointercancel',()=>fn(false));
+ el.addEventListener('lostpointercapture',()=>fn(false));
+}
+setHold('gas',v=>gas=v);
+setHold('brake',v=>braking=v);
+setHold('left',v=>left=v);
+setHold('right',v=>right=v);
+
+function showToast(t){
+ const el=document.getElementById('toast');el.textContent=t;el.style.display='block';
+ clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.style.display='none',1800);
+}
+document.getElementById('vehicleBtn').onclick=()=>{
+ vehicleType=vehicleType==='car'?'bus':'car';
+ makeVehicle(vehicleType);speed=0;
+ showToast(vehicleType==='bus'?'تم اختيار الباص':'تم اختيار السيارة');
+};
+document.getElementById('cameraBtn').onclick=()=>{
+ cameraMode=(cameraMode+1)%2;
+ showToast(cameraMode===0?'الكاميرا الخارجية':'كاميرا داخل المركبة');
+};
+document.getElementById('cityBtn').onclick=()=>{
+ const cities=['صنعاء','عدن','تعز'];
+ const index=(cities.indexOf(cityName)+1)%cities.length;
+ cityName=cities[index];makeCity(cityName);
+ document.getElementById('city').textContent='🇾🇪 '+cityName;
+ showToast('أهلاً بك في '+cityName);
+ vehicle.position.set(0,0,0);heading=0;speed=0;
+};
+
+const clock=new THREE.Clock();
+function update(dt){
+ const maxSpeed=vehicleType==='bus'?25:38;
+ if(gas)speed+=20*dt;
+ else speed-=5*dt;
+ if(braking)speed-=35*dt;
+ speed=Math.max(-8,Math.min(maxSpeed,speed));
+ if(Math.abs(speed)<.15)speed=0;
+ const turn=(left?1:0)-(right?1:0);
+ if(Math.abs(speed)>.5)heading+=turn*dt*(1.5+Math.abs(speed)*.025)*Math.sign(speed);
+ vehicle.rotation.y=heading;
+ const forward=new THREE.Vector3(-Math.sin(heading),0,-Math.cos(heading));
+ vehicle.position.addScaledVector(forward,speed*dt*.45);
+ // حدود منطقة القيادة
+ vehicle.position.x=THREE.MathUtils.clamp(vehicle.position.x,-185,185);
+ vehicle.position.z=THREE.MathUtils.clamp(vehicle.position.z,-185,185);
+ for(const wheel of wheelMeshes)wheel.rotation.x+=speed*dt*.5;
+ document.getElementById('speedNum').textContent=Math.round(Math.abs(speed)*3.6);
+}
+function updateCamera(dt){
+ const forward=new THREE.Vector3(-Math.sin(heading),0,-Math.cos(heading));
+ const target=new THREE.Vector3();
+ if(cameraMode===0){
+  target.copy(vehicle.position).addScaledVector(forward,-9);
+  target.y+=5;
+  camera.position.lerp(target,1-Math.exp(-4*dt));
+  const look=vehicle.position.clone();look.y+=1.3;
+  camera.lookAt(look);
+ }else{
+  const inside=vehicle.position.clone().addScaledVector(forward,-.5);
+  inside.y=2.35;
+  camera.position.lerp(inside,1-Math.exp(-7*dt));
+  camera.rotation.set(0,heading,0);
  }
-},{passive:true});
-renderer.domElement.addEventListener('touchend',e=>{
- for(const t of e.changedTouches){
-  if(touchLook&&t.identifier===touchLook.id)touchLook=null;
- }
-});
-
-document.getElementById('jump').addEventListener('pointerdown',jump);
-document.getElementById('break').addEventListener('pointerdown',breakBlock);
-document.getElementById('place').addEventListener('pointerdown',placeBlock);
-
-document.querySelectorAll('.slot').forEach(slot=>{
- slot.addEventListener('click',()=>{
-  document.querySelectorAll('.slot').forEach(s=>s.classList.remove('active'));
-  slot.classList.add('active');
-  selected=slot.dataset.type;
-  toast('تم اختيار المكعب');
- });
-});
-
-function toast(message){
- const el=document.getElementById('toast');
- el.textContent=message;
- el.style.display='block';
- clearTimeout(toast.timer);
- toast.timer=setTimeout(()=>el.style.display='none',1800);
 }
-
-document.getElementById('save').addEventListener('click',()=>{
- const data=[...blocks.values()].map(m=>m.userData);
- localStorage.setItem('voxelNeonSave',JSON.stringify({
-  blocks:data,player,yaw,pitch
- }));
- toast('تم حفظ العالم بنجاح');
-});
-
-function loadSave(){
- try{
-  const save=JSON.parse(localStorage.getItem('voxelNeonSave'));
-  if(!save)return;
-  for(const m of [...blocks.values()])scene.remove(m);
-  blocks.clear();
-  save.blocks.forEach(b=>addBlock(b.x,b.y,b.z,b.type));
-  Object.assign(player,save.player);
-  yaw=save.yaw;
-  pitch=save.pitch;
- }catch(e){console.log(e)}
-}
-
-loadSave();
-
-document.addEventListener('gesturestart',e=>e.preventDefault());
-
-async function requestLandscape(){
- try{
-  if(screen.orientation&&screen.orientation.lock){
-   await screen.orientation.lock('landscape');
-  }
- }catch(e){}
-}
-document.addEventListener('click',requestLandscape,{once:true});
-
 function animate(){
  requestAnimationFrame(animate);
- move();
+ const dt=Math.min(clock.getDelta(),.04);
+ update(dt);updateCamera(dt);
  renderer.render(scene,camera);
 }
-updateCamera();
 animate();
 
 window.addEventListener('resize',()=>{
